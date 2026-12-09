@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#0b0d0b">
   <title>RavenLab Print — ستيكرات مخصصة، كروت بزنس وكروت ولاء</title>
   <meta name="claude:search" content="An online print shop storefront for custom stickers, business cards and loyalty cards, in Arabic, English and Kurdish. Visitors pick a sticker format, shape, size, material and quantity in a configurator with a live preview, then send the order by WhatsApp. Bright lime-and-black e-commerce look, similar to a sticker printing site.">
-  <meta name="description" content="RavenLab Print — اطبع ستيكرات بأي شكل وأي حجم: شيتات، مقصصة أو بكيس، بـ 8 خامات. كروت بزنس وكروت ولاء. من 50 إلى 10,000 قطعة داخل العراق.">
+  <meta name="description" content="RavenLab Print — ستيكرات دائرية وشعارات، شيتات، وستيكرات مقطعة بكيس بـ 8 خامات، وكروت بزنس وكروت ولاء. من 50 إلى 10,000 قطعة داخل العراق.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
@@ -27,7 +27,7 @@
 
       <nav class="main-nav" aria-label="Primary">
         <div class="nav-drop">
-          <a href="#/p/stickers" class="nav-link"><span data-i18n="nav_stickers">ستيكرات</span> <i class="chev"></i></a>
+          <a href="#/s/pick" class="nav-link"><span data-i18n="nav_stickers">ستيكرات</span> <i class="chev"></i></a>
           <div class="mega">
             <div class="mega-inner" id="megaMenu"></div>
           </div>
@@ -35,7 +35,7 @@
         <a href="#/p/business" class="nav-link" data-i18n="nav_business">كروت بزنس</a>
         <a href="#/p/loyalty" class="nav-link" data-i18n="nav_loyalty">كروت ولاء</a>
         <a href="#/library" class="nav-link" data-i18n="nav_library">المكتبة</a>
-        <a href="#/s/materials" class="nav-link" data-i18n="nav_materials">الخامات</a>
+        <a href="#/s/guide" class="nav-link" data-i18n="guide_eyebrow">دليل الخيارات</a>
         <a href="#/s/faq" class="nav-link" data-i18n="nav_faq">الأسئلة</a>
       </nav>
 
@@ -77,10 +77,9 @@
       </div>
       <div>
         <h4 data-i18n="footer_products">المنتجات</h4>
-        <a href="#/p/stickers?format=sheet" data-i18n="f_sheet">ستيكرات شيت</a>
-        <a href="#/p/stickers?format=diecut" data-i18n="f_diecut">ستيكرات مقصصة</a>
-        <a href="#/p/stickers?format=pack" data-i18n="f_pack">ستيكرات بكيس</a>
-        <a href="#/p/stickers?shape=circle" data-i18n="f_circle">ستيكرات دائرية</a>
+        <a href="#/p/logo" data-i18n="p_logo">ستيكرات دائرية وشعارات</a>
+        <a href="#/p/sheet" data-i18n="p_sheet">ستيكرات شيت</a>
+        <a href="#/p/diecut" data-i18n="p_diecut">ستيكرات مقطعة بكيس</a>
         <a href="#/p/business" data-i18n="p_business">كروت بزنس</a>
         <a href="#/p/loyalty" data-i18n="p_loyalty">كروت ولاء</a>
       </div>
@@ -88,6 +87,7 @@
         <h4 data-i18n="footer_help">المساعدة</h4>
         <a href="#/s/materials" data-i18n="nav_materials">الخامات</a>
         <a href="#/library" data-i18n="nav_library">المكتبة</a>
+        <a href="#/s/guide" data-i18n="guide_eyebrow">دليل الخيارات</a>
         <a href="#/s/how" data-i18n="how_title">كيف تطلب؟</a>
         <a href="#/s/faq" data-i18n="nav_faq">الأسئلة</a>
       </div>
@@ -101,7 +101,7 @@
     </div>
     <div class="shell footer-bottom">
       <span>© <span id="year"></span> RavenLab Print — <span data-i18n="footer_rights">جميع الحقوق محفوظة</span></span>
-      <span>RavenLab — Design &amp; Manufacturing Studio</span>
+      <span>RavenLab — Design &amp; Manufacturing Studio · <a class="admin-link" href="#/admin" data-i18n="footer_admin">الإدارة</a></span>
     </div>
   </footer>
 
@@ -124,6 +124,10 @@
 
   <div class="toast" id="toast"></div>
 
+  <script src="data/library-fallback.js"></script>
+  <script src="i18n.js"></script>
   <script src="app.js"></script>
+  <script src="space.js"></script>
+  <script src="admin.js"></script>
 </body>
 </html>
