@@ -23,6 +23,7 @@ const PRICING = {
   bagExtra: { 5: 60, 10: 40, 20: 25 },               // packing cost per sticker, by stickers per bag
   designService: 15000,                              // card design by RavenLab
   samplePack: 5000, sampleCustom: 2000,              // sample bag (+ custom design)
+  bagHeaderCustom: 150,                              // per bag, when the customer's own logo is printed on the bag header
   roundTo: 250
 };
 const QTYS = [50, 100, 200, 300, 500, 1000, 2000, 3000, 5000, 10000];
@@ -53,7 +54,9 @@ const PRODUCTS = {
   business: { kind: "card", img: "pose-hand-fan",   gallery: ["pose-hand-fan", "biz-front-back", "biz-rounded", "biz-hand", "pose-rounded-stack", "pose-wood-stone", "pose-floating-duo"] },
   loyalty:  { kind: "card", loyalty: true, img: "loyalty-stamped", gallery: ["loyalty-stamped", "loyalty-counter2", "pose-loyalty-counter", "pose-loyalty-wood", "pose-loyalty-cork"] }
 };
-const PICK_ORDER = ["logo", "sheet", "diecut", "business", "loyalty"];
+const PICK_MAIN = ["sheet", "logo", "business"];          // the three big products
+const PICK_MORE = ["diecut", "loyalty", "sample"];         // extra services under them
+const PICK_ORDER = ["sheet", "logo", "diecut", "business", "loyalty"];
 
 /* ============================================================
    STATE + HELPERS
@@ -91,7 +94,7 @@ let pick = { cat: "all", q: "", limit: 18 };        // library picker inside con
 let libView = { cat: "all", type: "all", q: "", limit: 24 };
 let sampleDesign = "ours";
 let LIB = { categories: [], items: [] };
-let CONFIG = { adminHash: ADMIN_HASH };
+let CONFIG = { adminHash: ADMIN_HASH, orderEndpoint: "" };
 let DRAFT = null;   // admin draft: { library, pending: {path: dataURL}, deleted: [], config }
 
 const $ = s => document.querySelector(s);
@@ -126,10 +129,10 @@ async function loadLibrary() {
   if (!LIB.items.length && window.FALLBACK_LIB) LIB = window.FALLBACK_LIB;
   try {
     const r = await fetch("data/config.json", { cache: "no-cache" });
-    if (r.ok) { const j = await r.json(); if (j && j.adminHash) CONFIG.adminHash = j.adminHash; }
+    if (r.ok) { const j = await r.json(); if (j && j.adminHash) CONFIG.adminHash = j.adminHash; if (j && j.orderEndpoint) CONFIG.orderEndpoint = j.orderEndpoint; }
   } catch {}
   const d = await IDB.get("draft");
-  if (d && d.library) { DRAFT = d; LIB = d.library; if (d.config && d.config.adminHash) CONFIG.adminHash = d.config.adminHash; }
+  if (d && d.library) { DRAFT = d; LIB = d.library; if (d.config && d.config.adminHash) CONFIG.adminHash = d.config.adminHash; if (d.config && d.config.orderEndpoint !== undefined) CONFIG.orderEndpoint = d.config.orderEndpoint; }
 }
 
 /* ---------- Pricing ---------- */
@@ -141,7 +144,8 @@ function unitPrice(p, c, q) {
     return PRICING.stickerBase * Math.pow(area / 25, 0.55) * matOf(c).mult * tier;
   }
   if (p === "sheet") return PRICING.sheetBase[c.sheet] * matOf(c).mult * tier;
-  if (p === "diecut") return (PRICING.stickerBase * Math.pow(c.ssize * c.ssize / 25, 0.55) * matOf(c).mult * 1.05 + (PRICING.bagExtra[c.bag] || 0)) * tier;
+  if (p === "diecut") return (PRICING.stickerBase * Math.pow(c.ssize * c.ssize / 25, 0.55) * matOf(c).mult * 1.05 + (PRICING.bagExtra[c.bag] || 0)) * tier
+    + (c.header === "mine" ? PRICING.bagHeaderCustom / c.bag : 0);
   const mat = CARD_MATERIALS.find(m => m.id === c.mat) || CARD_MATERIALS[0];
   const size = CARD_SIZES.find(s => s.id === c.size) || CARD_SIZES[0];
   let u = PRICING.cardBase * mat.mult * size.f * tier;
@@ -160,25 +164,33 @@ const unitWord = p => p === "sheet" ? t("u_sheet") : t("pcs");
 
 /* ---------- Config defaults ---------- */
 function defaultCfg(p, params = {}) {
-  const base = { mat: STICKER_MATERIALS.some(m => m.id === params.mat) ? params.mat : "plain", qty: 100, fileName: "", fileData: "", notes: "" };
-  if (p === "logo") return Object.assign(base, { shape: params.shape === "custom" ? "custom" : "circle", d: 5, w: 5, h: 5 });
+  const q = Math.round(Number(params.qty)); const qty = q >= 10 && q <= 100000 ? q : 100;
+  const base = { mat: STICKER_MATERIALS.some(m => m.id === params.mat) ? params.mat : "plain", qty, fileName: "", fileData: "", notes: "" };
+  if (p === "logo") {
+    const d = Number(params.d);
+    return Object.assign(base, { shape: params.shape === "custom" ? "custom" : "circle", d: CIRCLE_SIZES.includes(d) ? d : 5, w: 5, h: 5 });
+  }
   if (p === "sheet") {
     const it = libItem(params.item);
     const first = LIB.items.find(i => (i.formats || []).includes("sheet"));
-    return Object.assign(base, { src: params.src === "custom" ? "custom" : "library", item: it && it.formats.includes("sheet") ? it.id : (first ? first.id : ""), sheet: "a5" });
+    return Object.assign(base, { src: params.src === "custom" ? "custom" : "library", item: it && it.formats.includes("sheet") ? it.id : (first ? first.id : ""), sheet: SHEET_SIZES.some(x => x.id === params.sheet) ? params.sheet : "a5" });
   }
   if (p === "diecut") {
     const ids = String(params.items || "").split(",").filter(id => { const i = libItem(id); return i && i.formats.includes("diecut"); });
-    return Object.assign(base, { src: params.src === "custom" ? "custom" : "library", items: ids, ssize: 5, bag: 10 });
+    const ss = Number(params.ssize), bg = Number(params.bag);
+    return Object.assign(base, { src: params.src === "custom" ? "custom" : "library", items: ids, ssize: DIECUT_SIZES.includes(ss) ? ss : 5, bag: [5, 10, 20].includes(bg) ? bg : 10,
+      header: ["raven", "mine", "none"].includes(params.header) ? params.header : "raven", headerName: "", headerData: "" });
   }
-  return { size: "std", sides: "two", mat: "textured", corners: "square", design: "mine", stamps: 10, qty: 100, fileName: "", fileData: "", notes: "" };
+  return { size: CARD_SIZES.some(x => x.id === params.size) ? params.size : "std", sides: params.sides === "one" ? "one" : "two",
+    mat: CARD_MATERIALS.some(m => m.id === params.mat) ? params.mat : "textured", corners: params.corners === "round" ? "round" : "square",
+    design: "mine", stamps: 10, qty, fileName: "", fileData: "", notes: "" };
 }
 
 /* ============================================================
    SHARED UI
    ============================================================ */
 function renderMega() {
-  const items = PICK_ORDER.slice(0, 3).map(p => ({ href: `#/p/${p}`, img: PRODUCTS[p].img, n: `p_${p}`, d: `p_${p}_d` }))
+  const items = ["sheet", "logo", "diecut"].map(p => ({ href: `#/p/${p}`, img: PRODUCTS[p].img, n: `p_${p}`, d: `p_${p}_d` }))
     .concat([{ href: "#/library", img: "sheet-vibes", n: "p_library", d: "p_library_d" }]);
   $("#megaMenu").innerHTML = items.map(i => `
     <a class="mega-item" href="${i.href}"><img src="${IMG(i.img)}" alt="" loading="lazy"><span><b>${t(i.n)}</b><small>${t(i.d)}</small></span></a>`).join("");
@@ -198,10 +210,22 @@ function renderMega() {
       <button class="lang-btn ${lang === "ku" ? "active" : ""}" data-lang="ku" type="button">کوردی</button>
     </div>`;
 }
+const pickImg = { sheet: "random-stickers", logo: "round-sizes", business: "pose-hand-fan" };
+const pickPrice = p => p === "sample" ? fmt(PRICING.samplePack) : fromPrice(p, p === "sheet" ? { sheet: "a6" } : p === "logo" ? { d: 3 } : {});
+function bigCard(p) {
+  return `<a class="big-pick" href="#/p/${p}">
+    <span class="bp-img"><img src="${IMG(pickImg[p])}" alt="" loading="lazy"></span>
+    <span class="bp-txt">
+      <span class="bp-eb">${t(PRODUCTS[p].kind === "card" ? "eb_card" : "eb_sticker")}</span>
+      <b>${t("p_" + p)}</b><small>${t("p_" + p + "_d")}</small>
+      <span class="bp-foot"><em>${t("from")} <strong>${pickPrice(p)}</strong></em><span class="btn primary sm">${t("pick_cta")} ${arrow}</span></span>
+    </span>
+  </a>`;
+}
 function pickCard(p) {
   const href = p === "sample" ? "#/s/sample" : `#/p/${p}`;
   const img = p === "sample" ? "sample-envelope" : PRODUCTS[p].img;
-  const price = p === "sample" ? fmt(PRICING.samplePack) : fromPrice(p, p === "sheet" ? { sheet: "a6" } : p === "logo" ? { d: 3 } : {});
+  const price = pickPrice(p);
   return `<a class="pick" href="${href}">
     <span class="pick-img"><img src="${IMG(img)}" alt="" loading="lazy"></span>
     <span class="pick-txt"><b>${t("p_" + p)}</b><small>${t("p_" + p + "_d")}</small><em>${t("from")} ${price}</em></span>
@@ -236,7 +260,9 @@ function viewHome() {
   <section class="section tight" id="pick">
     <div class="shell">
       <div class="sec-head"><div><h2>${t("pick_title")}</h2><p>${t("pick_sub")}</p></div></div>
-      <div class="pick-grid">${[...PICK_ORDER, "sample"].map(pickCard).join("")}</div>
+      <div class="big-grid">${PICK_MAIN.map(bigCard).join("")}</div>
+      <div class="more-head"><h3>${t("more_title")}</h3><p>${t("more_sub")}</p></div>
+      <div class="pick-grid">${PICK_MORE.map(pickCard).join("")}</div>
     </div>
   </section>
 
@@ -448,11 +474,12 @@ function uploadBox(c, labelKey = "upload") {
     <div class="field" style="margin-top:10px"><label for="notesInput">${t("notes")}</label><textarea id="notesInput" rows="2" placeholder="${t("notes_ph")}">${esc(c.notes)}</textarea></div>`;
 }
 function materialOpts(c) {
-  return `<div class="opts c4">${STICKER_MATERIALS.map(m => `
-      <button class="opt ${c.mat === m.id ? "active" : ""}" type="button" data-set="mat" data-val="${m.id}">
-        ${m.badge ? `<span class="badge tagb ${m.badge === "b_special" ? "dark" : ""}">${t(m.badge)}</span>` : ""}
-        <span class="ico"><img src="${IMG("mat-" + m.id)}" alt=""></span>${t("m_" + m.id)}</button>`).join("")}</div>
-      <p class="muted mat-desc">${t("m_" + c.mat + "_d")}</p>`;
+  const m = matOf(c), extra = Math.round((m.mult - 1) * 100);
+  return `<div class="swatches">${STICKER_MATERIALS.map(x => `
+      <button class="sw ${c.mat === x.id ? "active" : ""}" type="button" data-set="mat" data-val="${x.id}" title="${esc(t("m_" + x.id))}" aria-label="${esc(t("m_" + x.id))}">
+        <img src="${IMG("mat-" + x.id)}" alt="">${x.badge === "b_cheapest" ? `<span class="sw-tag">${t("b_cheapest")}</span>` : ""}</button>`).join("")}</div>
+    <div class="mat-info"><b>${t("m_" + m.id)}</b>${m.badge ? ` <span class="badge ${m.badge === "b_special" ? "dark" : ""}">${t(m.badge)}</span>` : ""}
+      ${extra > 0 ? `<span class="mat-extra">+${extra}%</span>` : ""}<p>${t("m_" + m.id + "_d")}</p></div>`;
 }
 function srcToggle(c) {
   return `<div class="opts c2">
@@ -491,6 +518,16 @@ function picker(mode) {
   </div>`;
 }
 
+function sheetRows(c) {
+  return `<div class="optlist">${SHEET_SIZES.map(s => `
+      <button class="orow ${c.sheet === s.id ? "active" : ""}" type="button" data-set="sheet" data-val="${s.id}">
+        <span class="paper-ico" style="width:${s.w * 1.25}px;height:${s.h * 1.25}px"></span><b>${t("ss_" + s.id)}</b><small>${t("ss_" + s.id + "_d")}</small><span class="dim">${s.w} × ${s.h} ${t("cm")}</span></button>`).join("")}</div>`;
+}
+/* how many stickers fit on one A5 sheet (rough, for the info line) */
+function perSheet(c) {
+  const w = c.shape === "circle" ? c.d : Math.max(1, c.w), h = c.shape === "circle" ? c.d : Math.max(1, c.h), g = 0.5;
+  return Math.max(1, Math.floor((15 - 1) / (w + g))) * Math.max(1, Math.floor((21 - 1) / (h + g)));
+}
 function logoConfigurator(c) {
   let n = 0, html = "";
   html += optBlock(++n, "st_shape", t("shape_" + c.shape), `<div class="opts c2">
@@ -504,6 +541,7 @@ function logoConfigurator(c) {
         <span class="x">×</span>
         <div class="field"><label for="hInput">${t("height")}</label><input id="hInput" type="number" min="1" max="30" step="0.5" value="${c.h}"></div>
       </div>`, c.shape === "circle" ? "h_size_logo" : "h_shape");
+  html += `<p class="per-sheet">${t("per_sheet").replace("{n}", perSheet(c))}</p>`;
   html += optBlock(++n, "st_logo_design", c.fileName, uploadBox(c, "upload"), "h_file");
   html += optBlock(++n, "st_material", t("m_" + c.mat), materialOpts(c), "h_material");
   html += optBlock(++n, "st_qty", `${num(c.qty)} ${unitWord("logo")}`, qtyTable("logo", c), "h_qty");
@@ -513,9 +551,7 @@ function sheetConfigurator(c) {
   let n = 0, html = "";
   const it = libItem(c.item);
   html += optBlock(++n, "st_design", c.src === "library" ? (it ? it.name : "") : c.fileName, srcToggle(c) + `<div class="sub">${c.src === "library" ? picker("sheet") : uploadBox(c)}</div>`, "h_design");
-  html += optBlock(++n, "st_sheet_size", `${t("ss_" + c.sheet)}`, `<div class="opts c3">${SHEET_SIZES.map(s => `
-      <button class="opt ${c.sheet === s.id ? "active" : ""}" type="button" data-set="sheet" data-val="${s.id}">
-        <span class="paper-ico" style="width:${s.w * 2.1}px;height:${s.h * 2.1}px"></span><b>${t("ss_" + s.id)}</b><small>${s.w} × ${s.h} ${t("cm")}</small></button>`).join("")}</div>`, "h_sheet_size");
+  html += optBlock(++n, "st_sheet_size", `${t("ss_" + c.sheet)}`, sheetRows(c), "h_sheet_size");
   html += optBlock(++n, "st_material", t("m_" + c.mat), materialOpts(c), "h_material");
   html += optBlock(++n, "st_qty", `${num(c.qty)} ${unitWord("sheet")}`, qtyTable("sheet", c), "h_qty");
   return html;
@@ -527,6 +563,13 @@ function diecutConfigurator(c) {
       <button class="opt ${c.ssize === d ? "active" : ""}" type="button" data-set="ssize" data-val="${d}"><span class="size-c"><span class="dot sq" style="width:${10 + d * 4}px;height:${10 + d * 4}px"></span></span>${d} ${t("cm")}</button>`).join("")}</div>`, "h_stk_size");
   html += optBlock(++n, "st_bag", `${c.bag} ${t("stickers_per_bag")}`, `<div class="opts c3">${[5, 10, 20].map(b => `
       <button class="opt ${c.bag === b ? "active" : ""}" type="button" data-set="bag" data-val="${b}"><b class="big-n">${b}</b><small>${t("stickers_per_bag")}</small></button>`).join("")}</div>`, "h_bag");
+  html += optBlock(++n, "st_header", t("hd_" + c.header), `<div class="opts c3">
+      ${["raven", "mine", "none"].map(h => `<button class="opt ${c.header === h ? "active" : ""}" type="button" data-set="header" data-val="${h}">
+        <span class="hd-ico hd-${h}">${h === "raven" ? "<i>R</i>" : h === "mine" ? "<i>★</i>" : ""}</span>${t("hd_" + h)}<small>${t("hd_" + h + "_s")}</small></button>`).join("")}
+    </div>${c.header === "mine" ? `<div class="sub"><label class="upl ${c.headerName ? "has" : ""}">
+      <span class="icon">${c.headerName ? "✓" : "↑"}</span>
+      <span><b>${c.headerName ? esc(c.headerName) : t("upload_header")}</b><small>${c.headerName ? t("upload_has") : t("upload_header_s")}</small></span>
+      <input type="file" id="headerInput" accept="image/*,.pdf,.ai,.svg"></label></div>` : ""}`, "h_header");
   html += optBlock(++n, "st_material", t("m_" + c.mat), materialOpts(c), "h_material");
   html += optBlock(++n, "st_qty", `${num(c.qty)} ${unitWord("diecut")}`, qtyTable("diecut", c), "h_qty");
   return html;
@@ -585,9 +628,14 @@ function previewStage(p, c) {
     return `<div class="stage"><div class="stage-in" style="position:relative">${c.sides === "two" ? card("back") : ""}${card("front")}</div><span class="stage-hint">${t("preview_hint")}</span><span class="stage-label">${size.w} × ${size.h} cm</span></div>`;
   }
   if (p === "logo") {
-    const cm = c.shape === "circle" ? c.d : Math.max(c.w, c.h), px = Math.min(330, 110 + cm * 30);
-    const face = c.fileData ? `<div class="face" style="background-image:url('${c.fileData}')"></div>` : phFace(px);
-    return wrap(stk(c, px, face), c.shape === "circle" ? `Ø ${c.d} cm` : `${c.w} × ${c.h} cm`);
+    const face = px => c.fileData ? `<div class="face" style="background-image:url('${c.fileData}')"></div>` : phFace(px);
+    const W = 260, H = 364, sc = W / 15;                // A5 sheet drawn at 260×364 px
+    const sw = (c.shape === "circle" ? c.d : c.w) * sc, sh = (c.shape === "circle" ? c.d : c.h) * sc, g = 0.5 * sc;
+    const cols = Math.max(1, Math.floor((W - sc) / (sw + g))), rows = Math.max(1, Math.floor((H - sc) / (sh + g)));
+    const n = Math.min(cols * rows, 60), px = Math.max(sw, sh);
+    const cell = stk(c, px, face(px)).replace('class="stk', 'class="stk mini');
+    return wrap(`<div class="logo-sheet" style="width:${W}px;height:${H}px;grid-template-columns:repeat(${cols},${sw}px);grid-auto-rows:${sh}px;gap:${g}px">${Array.from({ length: n }, () => cell).join("")}</div>`,
+      (c.shape === "circle" ? `Ø ${c.d} cm` : `${c.w} × ${c.h} cm`) + ` · ≈${n}/A5`);
   }
   if (p === "sheet") {
     const s = SHEET_SIZES.find(x => x.id === c.sheet), it = libItem(c.item);
@@ -603,7 +651,10 @@ function previewStage(p, c) {
   if (c.src === "library" && c.items.length) faces = c.items.slice(0, 3).map(id => { const i = libItem(id); return i ? dcut(c, src(i.img), 150) : ""; });
   else if (c.src === "custom" && c.fileData) faces = [0, 1, 2].map(() => dcut(c, c.fileData, 150));
   else faces = [0, 1, 2].map(() => stk(Object.assign({}, c, { shape: "custom", w: 5, h: 5 }), 150, phFace(150)));
-  return wrap(`<div class="bag"><div class="stack">${faces.reverse().join("")}</div><div class="shine"></div><span class="count">× ${c.bag}</span></div>`, `${c.ssize} cm`);
+  const head = c.header === "none" ? `<div class="bag-head none"></div>`
+    : c.header === "mine" ? `<div class="bag-head mine">${c.headerData ? `<img src="${c.headerData}" alt="">` : `<span>YOUR LOGO</span>`}</div>`
+    : `<div class="bag-head"><span class="bm">R</span><span>RavenLab</span></div>`;
+  return wrap(`<div class="bag">${head}<div class="stack">${faces.reverse().join("")}</div><div class="shine"></div><span class="count">× ${c.bag}</span></div>`, `${c.ssize} cm`);
 }
 
 function viewProduct(id) {
@@ -624,7 +675,7 @@ function viewProduct(id) {
       <div class="sum-note">${t("price_note")}</div>
     </div>`;
   const body = id === "logo" ? logoConfigurator(c) : id === "sheet" ? sheetConfigurator(c) : id === "diecut" ? diecutConfigurator(c) : cardConfigurator(id, c);
-  const others = p.kind === "sticker" ? PICK_ORDER.slice(0, 3) : ["business", "loyalty"];
+  const others = p.kind === "sticker" ? ["sheet", "logo", "diecut"] : ["business", "loyalty"];
   return `
   <section class="pp">
     <div class="shell">
@@ -632,14 +683,19 @@ function viewProduct(id) {
       <div class="type-tabs">${others.map(o => `<a class="${o === id ? "on" : ""}" href="#/p/${o}"><img src="${IMG(PRODUCTS[o].img)}" alt=""><span>${t("p_" + o)}</span></a>`).join("")}</div>
       <div class="pp-grid">
         <div class="gallery">
-          <div class="g-main" id="gMain">${main}</div>
+          <div class="g-wrap">
+          <div class="g-main"><div id="gMain">${main}</div>
+            <div class="g-nav"><button type="button" data-act="gal-step" data-val="-1" aria-label="Previous">‹</button><button type="button" data-act="gal-step" data-val="1" aria-label="Next">›</button></div>
+          </div>
           <div class="g-thumbs">
             <button class="g-thumb pv ${galleryIdx === 0 ? "active" : ""}" type="button" data-act="gal" data-val="0">${t("preview")}</button>
             ${thumbs.map((im, i) => `<button class="g-thumb ${galleryIdx === i + 1 ? "active" : ""}" type="button" data-act="gal" data-val="${i + 1}"><img src="${IMG(im)}" alt=""></button>`).join("")}
           </div>
+          </div>
           <div class="sum-desk">${summary}</div>
         </div>
         <div class="cfg">
+          <span class="pp-eb">${t(p.kind === "card" ? "eb_card" : "eb_sticker")}</span>
           <h1>${title}</h1>
           <p class="lead">${lead}</p>
           <div class="rating-free"><span class="badge soft">${t("hero_b1")}</span><span class="badge soft">${t("hero_b3")}</span><span class="badge soft">50 – 10,000</span></div>
@@ -679,6 +735,7 @@ function describe(item) {
     } else file();
     rows.push([t("l_size"), `${c.ssize} ${t("cm")}`]);
     rows.push([t("l_bag"), `${c.bag} ${t("stickers_per_bag")}`]);
+    rows.push([t("l_header"), t("hd_" + (c.header || "raven")) + (c.header === "mine" ? ` (${c.headerName || t("file_later")})` : "")]);
     rows.push([t("l_material"), t("m_" + c.mat)]);
   } else {
     const s = CARD_SIZES.find(x => x.id === c.size);
@@ -714,12 +771,13 @@ function needsFiles(items) {
     const c = it.cfg || {};
     if (it.product === "sample") return c.design === "mine";
     if (it.product === "logo") return true;
+    if (it.product === "diecut" && c.header === "mine") return true;
     if (it.product === "sheet" || it.product === "diecut") return c.src === "custom";
     return c.design === "mine";
   });
 }
 function snapshot() {
-  const copy = JSON.parse(JSON.stringify(Object.assign({}, cfg, { fileData: "" })));
+  const copy = JSON.parse(JSON.stringify(Object.assign({}, cfg, { fileData: "", headerData: "" })));
   return { id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6), product: cfgProduct, cfg: copy, qty: Number(cfg.qty), price: totalPrice(cfgProduct, cfg, Number(cfg.qty)) };
 }
 function saveCart() { store.set("rl_cart", cart); renderCart(); }
@@ -741,6 +799,7 @@ function renderCart() {
   $("#cartTotal").textContent = fmt(cart.reduce((s, i) => s + Number(i.price || 0), 0));
   $("#sendCart").disabled = !cart.length;
   $("#sendCart").style.opacity = cart.length ? 1 : .5;
+  $("#ravenOrder").disabled = !cart.length; $("#ravenOrder").style.opacity = cart.length ? 1 : .5;
 }
 function openCart() { $("#cartDrawer").classList.add("open"); $("#backdrop").classList.add("open"); $("#cartDrawer").setAttribute("aria-hidden", "false"); }
 function closeCart() { $("#cartDrawer").classList.remove("open"); $("#mobileMenu").classList.remove("open"); $("#backdrop").classList.remove("open"); $("#cartDrawer").setAttribute("aria-hidden", "true"); }
@@ -829,6 +888,7 @@ function applyStatic() {
   document.querySelectorAll("[data-i18n]").forEach(el => { el.textContent = t(el.dataset.i18n); });
   document.querySelectorAll(".lang-btn").forEach(b => b.classList.toggle("active", b.dataset.lang === lang));
   renderMega(); renderCart(); applyTheme();
+  if (typeof Assistant !== "undefined") Assistant.refresh();
 }
 function setLang(l) {
   lang = T[l] ? l : "ar"; store.set("rl_lang", lang);
@@ -868,6 +928,11 @@ document.addEventListener("click", e => {
     $("#gMain").innerHTML = galleryIdx === 0 ? previewStage(cfgProduct, cfg) : `<img src="${IMG(PRODUCTS[cfgProduct].gallery[galleryIdx - 1])}" alt="">`;
     document.querySelectorAll(".g-thumb").forEach((b, i) => b.classList.toggle("active", i === galleryIdx));
   }
+  else if (a === "gal-step") {
+    const n = PRODUCTS[cfgProduct].gallery.length + 1;
+    const b = document.querySelectorAll(".g-thumb")[(galleryIdx + Number(v) + n) % n];
+    if (b) b.click();
+  }
   else if (a === "help") act.closest(".opt-block").classList.toggle("show-help");
   else if (a === "custom-qty") { const q = Math.round(Number($("#customQty").value)); if (q >= 10) { cfg.qty = Math.min(100000, q); refreshProduct(); } }
   else if (a === "add-cart") { cart.push(snapshot()); saveCart(); toast(t("added")); openCart(); }
@@ -899,6 +964,15 @@ document.addEventListener("change", e => {
   if (e.target.id === "wInput" || e.target.id === "hInput") {
     cfg[e.target.id === "wInput" ? "w" : "h"] = Math.min(30, Math.max(1, Number(e.target.value) || 5));
     galleryIdx = 0; refreshProduct();
+  } else if (e.target.id === "headerInput") {
+    const f = e.target.files && e.target.files[0];
+    if (!f) return;
+    cfg.headerName = f.name; cfg.headerData = "";
+    if (f.type.startsWith("image/") && f.size < 15 * 1024 * 1024) {
+      const r = new FileReader();
+      r.onload = () => { cfg.headerData = r.result; galleryIdx = 0; refreshProduct(); };
+      r.readAsDataURL(f);
+    } else refreshProduct();
   } else if (e.target.id === "fileInput") {
     const f = e.target.files && e.target.files[0];
     if (!f) return;
@@ -921,6 +995,7 @@ if (window.matchMedia) { const mq = matchMedia("(prefers-color-scheme: dark)"); 
 $("#backdrop").addEventListener("click", closeCart);
 $("#burgerBtn").addEventListener("click", openMenu);
 $("#sendCart").addEventListener("click", () => sendWhatsApp(cart));
+$("#ravenOrder").addEventListener("click", () => { if (!cart.length) return; closeCart(); if (typeof Assistant !== "undefined") Assistant.startFromCart(); });
 $("#footerWa").href = waLink("");
 $("#year").textContent = new Date().getFullYear();
 window.addEventListener("hashchange", () => { closeCart(); render(true); });

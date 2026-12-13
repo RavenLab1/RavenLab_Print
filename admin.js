@@ -24,6 +24,7 @@ const Admin = (() => {
       pub_run: "جاري النشر… {n}/{t}", pub_ok: "تم النشر ✓ — GitHub Pages يحتاج دقيقة أو دقيقتين حتى يتحدث الموقع.", pub_fail: "توقف النشر: {e}. المسودة محفوظة، تقدر تحاول مرة ثانية.",
       pub_blocked: "النشر غير متاح من صفحة المعاينة هذه. افتح الإدارة من موقعك على GitHub Pages.",
       pass_h: "تغيير رمز الدخول", pass_new: "الرمز الجديد", pass_rep: "أعد كتابة الرمز", pass_save: "تغيير الرمز", pass_short: "الرمز لازم يكون 6 خانات أو أكثر.", pass_mismatch: "الرمزين غير متطابقين.", pass_ok: "تم تغيير الرمز. ينطبق على الموقع بعد النشر.",
+      ord_h: "استلام الطلبات (Google Apps Script)", ord_p: "الطلبات اللي يثبتها رافن تنرسل لهذا الرابط مع ملفات التصميم: تنحفظ بجدول Google Sheets، والملفات بمجلد Google Drive، ويوصلك إيميل بكل طلب. طريقة التجهيز بملف apps-script/Code.gs و README.", ord_url: "رابط Web app", ord_save: "حفظ الرابط", ord_test: "اختبار", ord_ok: "الرابط يشتغل ✓", ord_bad: "الرابط ما رد بشكل صحيح: {e}", ord_saved: "تم حفظ الرابط. ينطبق على الموقع بعد النشر.", ord_invalid: "الرابط لازم يبدأ بـ https://script.google.com/",
       backup_h: "نسخة احتياطية", backup: "تنزيل library.json", note_sec: "ملاحظة: رمز الدخول يخفي اللوحة فقط. الحماية الحقيقية هي توكن GitHub — بدونه ما أحد يقدر يغير الموقع.",
       discarded: "تم تجاهل التغييرات."
     },
@@ -45,6 +46,7 @@ const Admin = (() => {
       pub_run: "Publishing… {n}/{t}", pub_ok: "Published ✓ — GitHub Pages needs a minute or two to update the site.", pub_fail: "Publishing stopped: {e}. Your draft is kept; you can try again.",
       pub_blocked: "Publishing isn't available from this preview page. Open the admin on your GitHub Pages site.",
       pass_h: "Change passcode", pass_new: "New passcode", pass_rep: "Repeat passcode", pass_save: "Change passcode", pass_short: "Use 6 or more characters.", pass_mismatch: "The two passcodes don't match.", pass_ok: "Passcode changed. It applies to the site after publishing.",
+      ord_h: "Receiving orders (Google Apps Script)", ord_p: "Orders confirmed by Raven are sent to this URL with the design files: saved in a Google Sheet, files in a Google Drive folder, and you get an email for each order. Setup is in apps-script/Code.gs and the README.", ord_url: "Web app URL", ord_save: "Save URL", ord_test: "Test", ord_ok: "The URL works ✓", ord_bad: "The URL didn't respond correctly: {e}", ord_saved: "URL saved. It applies to the site after publishing.", ord_invalid: "The URL must start with https://script.google.com/",
       backup_h: "Backup", backup: "Download library.json", note_sec: "Note: the passcode only hides the panel. The real protection is the GitHub token — without it nobody can change the site.",
       discarded: "Changes discarded."
     }
@@ -268,6 +270,13 @@ const Admin = (() => {
       <p class="muted small">${a("note_sec")}</p>
     </div>
     <div class="ad-card">
+      <h2>${a("ord_h")}</h2><p class="muted">${a("ord_p")}</p>
+      <form id="adOrd" class="ad-form" autocomplete="off">
+        <label class="f" style="grid-column:1/-1"><span>${a("ord_url")}</span><input name="url" value="${esc(CONFIG.orderEndpoint || "")}" dir="ltr" placeholder="https://script.google.com/macros/s/…/exec"></label>
+        <div class="ad-btns"><button class="btn primary sm" type="submit">${a("ord_save")}</button><button class="btn ghost sm" type="button" data-ad="ord-test">${a("ord_test")}</button></div>
+      </form>
+    </div>
+    <div class="ad-card">
       <h2>${a("backup_h")}</h2>
       <button class="btn ghost sm" type="button" data-ad="backup">${a("backup")}</button>
     </div>`;
@@ -369,6 +378,13 @@ const Admin = (() => {
       }
       drawTop();
     }
+    else if (k === "ord-test") {
+      const url = ($("#adOrd input[name=url]") || {}).value || CONFIG.orderEndpoint;
+      msg = { k: "info", t: "…" }; drawTop();
+      try { const r = await fetch(url); const j = await r.json(); msg = j && j.ok ? { k: "ok", t: a("ord_ok") } : { k: "err", t: a("ord_bad", { e: r.status }) }; }
+      catch (er) { const blocked = /Failed to fetch|NetworkError|Load failed/i.test(String(er.message || er)); msg = { k: "err", t: blocked ? a("pub_blocked") : a("ord_bad", { e: er.message || er }) }; }
+      drawTop();
+    }
     else if (k === "backup") {
       const blob = new Blob([JSON.stringify(LIB, null, 1)], { type: "application/json" });
       const u = URL.createObjectURL(blob), l = document.createElement("a");
@@ -419,9 +435,15 @@ const Admin = (() => {
       if (String(d.p1).length < 6) { msg = { k: "err", t: a("pass_short") }; return drawTop(); }
       if (d.p1 !== d.p2) { msg = { k: "err", t: a("pass_mismatch") }; return drawTop(); }
       const h = await sha256(String(d.p1));
-      ensureDraft(); DRAFT.config = { adminHash: h }; CONFIG.adminHash = h;
+      ensureDraft(); CONFIG.adminHash = h; DRAFT.config = { adminHash: h, orderEndpoint: CONFIG.orderEndpoint || "" };
       try { sessionStorage.setItem("rl_admin", h); } catch {}
       await saveDraft(); f.reset(); msg = { k: "ok", t: a("pass_ok") }; drawTop();
+    }
+    else if (f.id === "adOrd") {
+      const url = String(new FormData(f).get("url") || "").trim();
+      if (url && !/^https:\/\/script\.google(usercontent)?\.com\//.test(url)) { msg = { k: "err", t: a("ord_invalid") }; return drawTop(); }
+      ensureDraft(); CONFIG.orderEndpoint = url; DRAFT.config = { adminHash: CONFIG.adminHash, orderEndpoint: url };
+      await saveDraft(); msg = { k: "ok", t: a("ord_saved") }; drawTop();
     }
     else if (f.id === "adNewCat") {
       const d = Object.fromEntries(new FormData(f));

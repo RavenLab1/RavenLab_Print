@@ -404,3 +404,53 @@ Object.assign(T.ku, {
   faq1_q: "جیاوازی نێوان سێ جۆرەکە چییە؟", faq1_a: "بازنەیی و لۆگۆ: دیزاینەکەت بە بازنەیی یان بڕاو بە دەوری شێوەکەیدا. شیت: چەند ستیکەر لەسەر یەک پەڕە. بڕاو لە کیسەدا: هەر ستیکەرێک جیا بڕاو و لە کیسەیەکی ئامادە بۆ فرۆشتن یان دیاری.",
   footer_admin: "بەڕێوەبردن", draft_banner: "ڕەشنووسێکی بڵاونەکراوە پیشان دەدرێت", draft_open: "بەڕێوەبردن بکەرەوە"
 });
+
+/* ---------- v4 additions ---------- */
+Object.assign(T.ar, {
+  p_logo: "ستيكرات دائرية شيت", p_logo_d: "دوائر من 3 إلى 7 سم أو بشكل شعارك، مقصوصة على شيت سهل القشط",
+  p_logo_lead: "ستيكرات لشعارك أو تصميمك — دائرية أو بشكل الشعار — تنطبع وتنقص على شيت حتى يسهل قشطها وتوزيعها.",
+  p_sheet_d: "عدة تصاميم على ورقة وحدة — من المكتبة أو بتصميمك",
+  p_business_d: "كروت بزنس على 4 أنواع ورق فاخر، وجه أو وجهين",
+  pick_sub: "ثلاث منتجات أساسية، وتحتها خدماتنا الإضافية.", pick_cta: "ابدأ التصميم",
+  more_title: "خدمات إضافية", more_sub: "ستيكرات مقطعة بكيس، كروت ولاء، وكيس العينات.",
+  eb_sticker: "ستيكرات مخصصة", eb_card: "كروت مطبوعة",
+  ss_a6_d: "بحجم الكارت البريدي", ss_a5_d: "الأكثر طلباً", ss_a4_d: "أكبر عدد ستيكرات",
+  per_sheet: "📄 تنطبع على شيتات A5 — تقريباً {n} ستيكر بكل شيت بهذا المقاس.",
+  st_header: "شعار أعلى الكيس", hd_raven: "شعار RavenLab", hd_raven_s: "مجاناً", hd_mine: "شعاري أنا", hd_mine_s: "+150 د.ع للكيس", hd_none: "بدون شعار", hd_none_s: "كيس شفاف سادة",
+  h_header: "أعلى كل كيس اكو كرت صغير (هيدر) ينطبع عليه شعار. تكدر تخليه شعارنا مجاناً، أو شعارك حتى تبيع الأكياس باسمك، أو بدون شعار.",
+  upload_header: "ارفع شعار الكيس", upload_header_s: "PNG أو PDF — ينطبع على هيدر الكيس", l_header: "شعار الكيس",
+  ai_attach: "ارفع ملفات", cart_raven: "ثبّت الطلب ويه رافن (مع رفع الملفات)",
+  ai_title: "رافن · مساعد RavenLab", ai_status: "مساعد ذكي • يرد فوراً", ai_ph: "اكتب سؤالك…", ai_open: "اسأل رافن", ai_hint: "عندك سؤال؟ اسألني!", ai_send: "إرسال", ai_reset: "محادثة جديدة", ai_close: "إغلاق"
+});
+Object.assign(T.en, {
+  p_logo: "Circle Sticker Sheets", p_logo_d: "Circles 3–7 cm or your logo shape, cut on an easy-peel sheet",
+  p_logo_lead: "Stickers for your logo or design — round or logo-shaped — printed and cut on a sheet so they're easy to peel and hand out.",
+  p_sheet_d: "Many designs on one sheet — from the library or your own",
+  p_business_d: "Business cards on 4 premium papers, one or two sides",
+  pick_sub: "Three core products, with our extra services below.", pick_cta: "Start designing",
+  more_title: "Extra services", more_sub: "Die-cut stickers in bags, loyalty cards and the sample bag.",
+  eb_sticker: "Custom stickers", eb_card: "Printed cards",
+  ss_a6_d: "Postcard size", ss_a5_d: "Most popular", ss_a4_d: "Most stickers",
+  per_sheet: "📄 Printed on A5 sheets — about {n} stickers per sheet at this size.",
+  st_header: "Logo on the bag header", hd_raven: "RavenLab logo", hd_raven_s: "Free", hd_mine: "My logo", hd_mine_s: "+150 IQD per bag", hd_none: "No logo", hd_none_s: "Plain clear bag",
+  h_header: "Each bag has a small header card at the top with a logo. Keep ours for free, use your own to sell the bags under your brand, or leave it plain.",
+  upload_header: "Upload the bag logo", upload_header_s: "PNG or PDF — printed on the bag header", l_header: "Bag logo",
+  ai_attach: "Attach files", cart_raven: "Confirm with Raven (upload files)",
+  ai_title: "Raven · RavenLab assistant", ai_status: "Smart assistant • replies instantly", ai_ph: "Type your question…", ai_open: "Ask Raven", ai_hint: "Got a question? Ask me!", ai_send: "Send", ai_reset: "New chat", ai_close: "Close"
+});
+Object.assign(T.ku, {
+  p_logo: "شیتی ستیکەری بازنەیی", p_logo_d: "بازنە لە ٣ تا ٧ سم یان بە شێوەی لۆگۆکەت، بڕاو لەسەر شیت",
+  p_logo_lead: "ستیکەر بۆ لۆگۆ یان دیزاینەکەت — بازنەیی یان بە شێوەی لۆگۆ — لەسەر شیت چاپ و دەبڕدرێت بۆ ئاسان لێکردنەوە.",
+  p_sheet_d: "چەند دیزاینێک لەسەر یەک پەڕە — لە کتێبخانە یان هی خۆت",
+  p_business_d: "کارتی بازرگانی لەسەر ٤ جۆر کاغەزی نایاب، یەک یان دوو ڕوو",
+  pick_sub: "سێ بەرهەمی سەرەکی، و خزمەتگوزارییە زیادەکانمان لە خوارەوە.", pick_cta: "دەست بە دیزاین بکە",
+  more_title: "خزمەتگوزاری زیادە", more_sub: "ستیکەری بڕاو لە کیسەدا، کارتی دڵسۆزی و کیسەی نموونە.",
+  eb_sticker: "ستیکەری تایبەت", eb_card: "کارتی چاپکراو",
+  ss_a6_d: "قەبارەی کارتی پۆستە", ss_a5_d: "زۆرترین داواکراو", ss_a4_d: "زۆرترین ستیکەر",
+  per_sheet: "📄 لەسەر شیتی A5 چاپ دەکرێت — نزیکەی {n} ستیکەر لە هەر شیتێک بەم قەبارەیە.",
+  st_header: "لۆگۆی سەری کیسە", hd_raven: "لۆگۆی RavenLab", hd_raven_s: "بەخۆڕایی", hd_mine: "لۆگۆی خۆم", hd_mine_s: "+150 د.ع بۆ هەر کیسە", hd_none: "بێ لۆگۆ", hd_none_s: "کیسەی ڕوونی سادە",
+  h_header: "سەری هەر کیسەیەک کارتێکی بچووکی هەیە کە لۆگۆی لەسەر چاپ دەکرێت. هی ئێمە بەخۆڕایی، لۆگۆی خۆت بۆ فرۆشتن بە ناوی خۆت، یان بێ لۆگۆ.",
+  upload_header: "لۆگۆی کیسە باربکە", upload_header_s: "PNG یان PDF — لەسەر سەری کیسە چاپ دەکرێت", l_header: "لۆگۆی کیسە",
+  ai_attach: "فایل باربکە", cart_raven: "لەگەڵ ڕەیڤن جێگیری بکە (بارکردنی فایل)",
+  ai_title: "ڕەیڤن · یاریدەدەری RavenLab", ai_status: "یاریدەدەری زیرەک • خێرا وەڵام دەداتەوە", ai_ph: "پرسیارەکەت بنووسە…", ai_open: "لە ڕەیڤن بپرسە", ai_hint: "پرسیارت هەیە؟ لێم بپرسە!", ai_send: "ناردن", ai_reset: "گفتوگۆی نوێ", ai_close: "داخستن"
+});
