@@ -26,7 +26,19 @@ const Admin = (() => {
       pass_h: "تغيير رمز الدخول", pass_new: "الرمز الجديد", pass_rep: "أعد كتابة الرمز", pass_save: "تغيير الرمز", pass_short: "الرمز لازم يكون 6 خانات أو أكثر.", pass_mismatch: "الرمزين غير متطابقين.", pass_ok: "تم تغيير الرمز. ينطبق على الموقع بعد النشر.",
       ord_h: "استلام الطلبات (Google Apps Script)", ord_p: "الطلبات اللي يثبتها رافن تنرسل لهذا الرابط مع ملفات التصميم: تنحفظ بجدول Google Sheets، والملفات بمجلد Google Drive، ويوصلك إيميل بكل طلب. طريقة التجهيز بملف apps-script/Code.gs و README.", ord_url: "رابط Web app", ord_save: "حفظ الرابط", ord_test: "اختبار", ord_ok: "الرابط يشتغل ✓", ord_bad: "الرابط ما رد بشكل صحيح: {e}", ord_saved: "تم حفظ الرابط. ينطبق على الموقع بعد النشر.", ord_invalid: "الرابط لازم يبدأ بـ https://script.google.com/",
       backup_h: "نسخة احتياطية", backup: "تنزيل library.json", note_sec: "ملاحظة: رمز الدخول يخفي اللوحة فقط. الحماية الحقيقية هي توكن GitHub — بدونه ما أحد يقدر يغير الموقع.",
-      discarded: "تم تجاهل التغييرات."
+      discarded: "تم تجاهل التغييرات.",
+      t_prices: "الأسعار", pr_intro: "كل الأسعار بالدينار العراقي. الخانة الفارغة = «اطلب عرض سعر» (ما ينحسب لها سعر بالموقع). التغييرات تنحفظ كمسودة وتظهر للزبائن بعد «نشر على الموقع».",
+      pr_policy: "سياسة البيع", minOrder: "الحد الأدنى للطلب", delivery: "سعر التوصيل (مرة وحدة للسلة)", freeDeliveryFrom: "توصيل مجاني من", designSimple: "تصميم خاص بسيط", designComplexFrom: "تصميم معقد يبدأ من", roundTo: "التقريب لفوق لأقرب", samplePrice: "سعر كيس العينات (فارغ = عرض سعر)",
+      pr_paper: "مقاس الورق", paperName: "الاسم", paperW: "العرض (ملم)", paperH: "الارتفاع (ملم)",
+      pr_rules: "المقاسات والمعاملات", sizeMult: "معامل مقاس الستيكر (سم ← ×)", size_cm: "سم", add_size: "+ مقاس", shapes: "معامل أشكال ستيكر اللوكو (فارغ = عرض سعر)",
+      sh_circle: "دائري", sh_square: "مربع", sh_rect: "مستطيل", sh_rounded: "حواف دائرية", sh_logo: "قص حسب اللوكو", sh_custom: "شكل مخصص",
+      roundCorners: "معامل الحواف الدائرية للكروت (فارغ = عرض سعر)", biz_rc: "كروت بزنس", loy_rc: "كروت ولاء", wholesale: "الجملة تبدأ من", ws_sheet: "شيتات", ws_diecut: "مقطع", ws_logo: "لوكو", ws_business: "كروت",
+      perSheet: "عدد الستيكرات بالشيت (نص)", perPack: "ستيكرات بالباكدج", packSize: "مقاس ستيكر الباكدج (سم)", stamps: "خانات كرت الولاء (افصلها بفاصلة)",
+      cardSizes: "مقاسات الكروت (ملم)", add_cardsize: "+ مقاس كرت", w: "عرض", h: "ارتفاع",
+      pr_smats: "خامات الستيكرات", pr_cmats: "خامات الكروت", m_id: "الرمز", m_name: "الاسم", m_desc: "الوصف", m_img: "الصورة", gsm: "الغرام", add_mat: "+ خامة جديدة", mat_new: "خامة جديدة",
+      pr_tables: "جداول الأسعار", qty: "الكمية", add_col: "+ كمية", tb_sheet: "شيتات الستيكرات (السعر الكلي)", tb_diecut: "ستيكرات مقطعة — مقاس 3 سم (السعر الكلي)", tb_pack: "باكدجات RavenLab (عدد الباكدجات)", tb_logo: "ستيكرات اللوكو الدائرية — 3 سم (السعر الكلي)",
+      tb_b1: "كروت بزنس — وجه واحد", tb_b2: "كروت بزنس — وجهين", tb_l1: "كروت ولاء — وجه واحد", tb_l2: "كروت ولاء — وجهين",
+      pr_saved: "انحفظ بالمسودة.", pr_bad: "رقم غير صحيح.", backup_p: "تنزيل pricing.json"
     },
     en: {
       title: "Admin panel", enter: "Enter the passcode", login: "Log in", wrong: "Wrong passcode", locked: "Too many attempts — wait {s}s",
@@ -48,7 +60,19 @@ const Admin = (() => {
       pass_h: "Change passcode", pass_new: "New passcode", pass_rep: "Repeat passcode", pass_save: "Change passcode", pass_short: "Use 6 or more characters.", pass_mismatch: "The two passcodes don't match.", pass_ok: "Passcode changed. It applies to the site after publishing.",
       ord_h: "Receiving orders (Google Apps Script)", ord_p: "Orders confirmed by Raven are sent to this URL with the design files: saved in a Google Sheet, files in a Google Drive folder, and you get an email for each order. Setup is in apps-script/Code.gs and the README.", ord_url: "Web app URL", ord_save: "Save URL", ord_test: "Test", ord_ok: "The URL works ✓", ord_bad: "The URL didn't respond correctly: {e}", ord_saved: "URL saved. It applies to the site after publishing.", ord_invalid: "The URL must start with https://script.google.com/",
       backup_h: "Backup", backup: "Download library.json", note_sec: "Note: the passcode only hides the panel. The real protection is the GitHub token — without it nobody can change the site.",
-      discarded: "Changes discarded."
+      discarded: "Changes discarded.",
+      t_prices: "Prices", pr_intro: "All prices are in Iraqi dinars. An empty cell = \"Request a quote\" (no price is shown on the site). Changes are kept in the draft and go live after \"Publish to site\".",
+      pr_policy: "Sales policy", minOrder: "Minimum order", delivery: "Delivery (once per cart)", freeDeliveryFrom: "Free delivery from", designSimple: "Simple custom design", designComplexFrom: "Complex design from", roundTo: "Round up to the nearest", samplePrice: "Sample bag price (empty = quote)",
+      pr_paper: "Paper size", paperName: "Name", paperW: "Width (mm)", paperH: "Height (mm)",
+      pr_rules: "Sizes and multipliers", sizeMult: "Sticker size multiplier (cm → ×)", size_cm: "cm", add_size: "+ size", shapes: "Logo sticker shape multipliers (empty = quote)",
+      sh_circle: "Circle", sh_square: "Square", sh_rect: "Rectangle", sh_rounded: "Rounded corners", sh_logo: "Cut to logo", sh_custom: "Custom shape",
+      roundCorners: "Rounded card corners multiplier (empty = quote)", biz_rc: "Business cards", loy_rc: "Loyalty cards", wholesale: "Wholesale starts at", ws_sheet: "Sheets", ws_diecut: "Die-cut", ws_logo: "Logo", ws_business: "Cards",
+      perSheet: "Stickers per sheet (text)", perPack: "Stickers per pack", packSize: "Pack sticker size (cm)", stamps: "Loyalty stamp options (comma-separated)",
+      cardSizes: "Card sizes (mm)", add_cardsize: "+ card size", w: "Width", h: "Height",
+      pr_smats: "Sticker materials", pr_cmats: "Card materials", m_id: "ID", m_name: "Name", m_desc: "Description", m_img: "Image", gsm: "gsm", add_mat: "+ New material", mat_new: "New material",
+      pr_tables: "Price tables", qty: "Qty", add_col: "+ qty", tb_sheet: "Sticker sheets (total price)", tb_diecut: "Die-cut stickers — 3 cm (total price)", tb_pack: "RavenLab packs (number of packs)", tb_logo: "Logo circle stickers — 3 cm (total price)",
+      tb_b1: "Business cards — one side", tb_b2: "Business cards — two sides", tb_l1: "Loyalty cards — one side", tb_l2: "Loyalty cards — two sides",
+      pr_saved: "Saved to draft.", pr_bad: "Invalid number.", backup_p: "Download pricing.json"
     }
   };
   const a = (k, vars) => { let s = (S[lang] || S.ar)[k] ?? S.ar[k] ?? k; if (vars) for (const v in vars) s = s.replace(`{${v}}`, vars[v]); return s; };
@@ -90,9 +114,12 @@ const Admin = (() => {
 
   /* ---------- draft ---------- */
   function ensureDraft() {
-    if (!DRAFT) { DRAFT = { library: JSON.parse(JSON.stringify(LIB)), pending: {}, deleted: [], config: null }; LIB = DRAFT.library; }
+    if (!DRAFT) DRAFT = { pending: {}, deleted: [], config: null };
+    if (!DRAFT.library) DRAFT.library = JSON.parse(JSON.stringify(LIB));
+    LIB = DRAFT.library; DRAFT.pending = DRAFT.pending || {}; DRAFT.deleted = DRAFT.deleted || [];
     return DRAFT;
   }
+  function ensurePricing() { ensureDraft(); if (!DRAFT.pricing) DRAFT.pricing = JSON.parse(JSON.stringify(PRICES)); PRICES = DRAFT.pricing; return PRICES; }
   async function saveDraft() { DRAFT.library.updated = new Date().toISOString().slice(0, 10); await IDB.set("draft", DRAFT); }
   const slug = s => String(s).toLowerCase().normalize("NFKD").replace(/[^\w\s-]/g, "").trim().replace(/[\s_]+/g, "-").replace(/-+/g, "-").slice(0, 40) || "sticker";
   const rid = () => Math.random().toString(36).slice(2, 6);
@@ -146,7 +173,7 @@ const Admin = (() => {
     if (!g.owner || !g.repo || !g.token) { tab = "settings"; msg = { k: "err", t: a("gh_missing") }; return draw(); }
     busy = true;
     const paths = Object.keys(DRAFT.pending), dels = DRAFT.deleted.slice();
-    const total = paths.length + dels.length + 1 + (DRAFT.config ? 1 : 0);
+    const total = paths.length + dels.length + 1 + (DRAFT.config ? 1 : 0) + (DRAFT.pricing ? 2 : 0);
     let n = 0;
     const tick = () => { msg = { k: "info", t: a("pub_run", { n, t: total }) }; drawTop(); };
     try {
@@ -154,6 +181,11 @@ const Admin = (() => {
       for (const p of paths) { await put(p, DRAFT.pending[p].split(",")[1], `Add sticker image ${p.split("/").pop()}`); n++; tick(); }
       for (const p of dels) { try { await remove(p); } catch {} n++; tick(); }
       if (DRAFT.config) { await put("data/config.json", b64(JSON.stringify(DRAFT.config, null, 1)), "Update admin passcode"); n++; tick(); }
+      if (DRAFT.pricing) {
+        const pj = JSON.stringify(DRAFT.pricing, null, 1);
+        await put("data/pricing.json", b64(pj), "Update prices"); n++; tick();
+        await put("data/pricing-fallback.js", b64("/* fallback copy of data/pricing.json (used if the fetch fails, e.g. opened from disk) */\nwindow.FALLBACK_PRICES = " + JSON.stringify(DRAFT.pricing) + ";\n"), "Update prices (fallback)"); n++; tick();
+      }
       await put("data/library.json", b64(JSON.stringify(DRAFT.library, null, 1)), `Update sticker library (${DRAFT.library.items.length} items)`); n++;
       const lib = DRAFT.library;
       await IDB.del("draft"); DRAFT = null; LIB = lib;
@@ -281,13 +313,80 @@ const Admin = (() => {
       <button class="btn ghost sm" type="button" data-ad="backup">${a("backup")}</button>
     </div>`;
   }
-  function body() { return tab === "add" ? addTab() : tab === "cats" ? catsTab() : tab === "settings" ? settingsTab() : itemsTab(); }
+  /* ---------- prices ---------- */
+  const PR = () => (DRAFT && DRAFT.pricing) || PRICES;
+  const getP = (o, path) => path.split(".").reduce((x, k) => x == null ? x : x[k], o);
+  function setP(o, path, v) { const ks = path.split("."); let x = o; for (let i = 0; i < ks.length - 1; i++) { if (x[ks[i]] == null) x[ks[i]] = /^\d+$/.test(ks[i + 1]) ? [] : {}; x = x[ks[i]]; } x[ks[ks.length - 1]] = v; }
+  const numIn = v => { v = String(v).replace(/[٠-٩]/g, d => "٠١٢٣٤٥٦٧٨٩".indexOf(d)).replace(/[,\s]/g, ""); if (v === "") return null; const n = Number(v); return isFinite(n) && n >= 0 ? n : undefined; };
+  const pv = v => v === null || v === undefined ? "" : v;
+  const fld = (label, path, opts = {}) => `<label class="f"><span>${label}</span><input data-pp="${path}" value="${esc(pv(getP(PR(), path)))}" ${opts.text ? "" : 'inputmode="decimal"'} ${opts.req ? 'data-req="1"' : ""} ${opts.text ? 'data-text="1"' : ""} dir="ltr" placeholder="${opts.ph || "—"}"></label>`;
+  const TABLES = [["products.sheet.table", "tb_sheet", "s"], ["products.diecut.table", "tb_diecut", "s"], ["products.diecut.pack.table", "tb_pack", "s"], ["products.logo.table", "tb_logo", "s"],
+    ["products.business.one", "tb_b1", "c"], ["products.business.two", "tb_b2", "c"], ["products.loyalty.one", "tb_l1", "c"], ["products.loyalty.two", "tb_l2", "c"]];
+  const allTables = () => TABLES.map(([p, , k]) => [getP(PR(), p), k]).filter(x => x[0]);
+  const matImg = m => /\.\w+$/.test(m.img || "") ? src(m.img) : IMG(m.img || (m.gsm ? "paper-coated" : "mat-plain"));
+  function tableHTML(path, titleK, kind) {
+    const P = PR(), tb = getP(P, path) || { qty: [], prices: {} }, mats = kind === "s" ? P.stickerMaterials : P.cardMaterials;
+    return `<div class="ad-tblwrap"><h3>${a(titleK)}</h3><div class="ad-tscroll"><table class="ad-tbl">
+      <thead><tr><th>${a("qty")}</th>${tb.qty.map((q, i) => `<th><input data-pp="${path}.qty.${i}" data-req="1" value="${q}" inputmode="numeric" dir="ltr"><button type="button" class="x" data-ad="pr-colrm" data-path="${path}" data-i="${i}" title="${a("del")}">×</button></th>`).join("")}
+      <th><button type="button" class="btn ghost sm" data-ad="pr-coladd" data-path="${path}">${a("add_col")}</button></th></tr></thead>
+      <tbody>${mats.map(m => `<tr><th>${esc(m.name[lang] || m.name.ar || m.id)}</th>${tb.qty.map((q, i) => { const v = ((tb.prices || {})[m.id] || [])[i]; return `<td><input data-pp="${path}.prices.${m.id}.${i}" value="${pv(v)}" placeholder="—" inputmode="numeric" dir="ltr"></td>`; }).join("")}<td></td></tr>`).join("")}</tbody>
+    </table></div></div>`;
+  }
+  function matsHTML(list) {
+    const P = PR(), card = list === "cardMaterials";
+    return `<div class="ad-mats">${P[list].map((m, i) => `<div class="ad-mat">
+        <label class="ad-matimg" title="${a("m_img")}"><img src="${matImg(m)}" alt=""><input type="file" accept="image/*" data-matimg="${list}.${i}"></label>
+        <div class="ad-matf">
+          <div class="ad-row3"><span class="mid" dir="ltr">${esc(m.id)}</span>${card ? fld(a("gsm"), `${list}.${i}.gsm`) : ""}</div>
+          <div class="ad-row3">${["ar", "en", "ku"].map(l => `<input data-pp="${list}.${i}.name.${l}" data-text="1" value="${esc(m.name[l] || "")}" placeholder="${a("m_name")} · ${a(l)}" dir="${l === "en" ? "ltr" : "rtl"}">`).join("")}</div>
+          <div class="ad-row3">${["ar", "en", "ku"].map(l => `<input data-pp="${list}.${i}.desc.${l}" data-text="1" value="${esc((m.desc || {})[l] || "")}" placeholder="${a("m_desc")} · ${a(l)}" dir="${l === "en" ? "ltr" : "rtl"}">`).join("")}</div>
+        </div>
+        <button class="ad-del ${armed === "mat:" + list + i ? "armed" : ""}" type="button" data-ad="pr-matrm" data-list="${list}" data-i="${i}">${armed === "mat:" + list + i ? a("del2") : a("del")}</button>
+      </div>`).join("")}</div>
+      <button class="btn ghost sm" type="button" data-ad="pr-matadd" data-list="${list}">${a("add_mat")}</button>`;
+  }
+  function pricesTab() {
+    const P = PR(), sm = P.sizeMult || {};
+    return `<p class="muted ad-intro">${a("pr_intro")}</p>
+    <div class="ad-card"><h2>${a("pr_policy")}</h2><div class="ad-form">
+      ${["minOrder", "delivery", "freeDeliveryFrom", "designSimple", "designComplexFrom"].map(k => fld(a(k), "policy." + k, { req: 1 })).join("")}
+      ${fld(a("roundTo"), "roundTo", { req: 1 })}${fld(a("samplePrice"), "products.sample.price")}
+    </div>
+    <h3>${a("pr_paper")}</h3><div class="ad-form">${fld(a("paperName"), "paper.name", { text: 1 })}${fld(a("paperW"), "paper.w", { req: 1 })}${fld(a("paperH"), "paper.h", { req: 1 })}</div></div>
+    <div class="ad-card"><h2>${a("pr_rules")}</h2>
+      <h3>${a("sizeMult")}</h3>
+      <div class="ad-chips">${Object.keys(sm).sort((x, y) => x - y).map(k => `<div class="ad-kv"><input data-sm="${k}" value="${k}" inputmode="decimal" dir="ltr"><span>${a("size_cm")} ×</span><input data-pp="sizeMult.${k}" value="${pv(sm[k])}" inputmode="decimal" dir="ltr" placeholder="—"><button type="button" class="x" data-ad="pr-sizerm" data-k="${k}">×</button></div>`).join("")}
+        <button type="button" class="btn ghost sm" data-ad="pr-sizeadd">${a("add_size")}</button></div>
+      <h3>${a("shapes")}</h3>
+      <div class="ad-form">${["circle", "logo", "square", "rect", "rounded", "custom"].map(k => fld(a("sh_" + k), "products.logo.shapes." + k)).join("")}</div>
+      <h3>${a("roundCorners")}</h3>
+      <div class="ad-form">${fld(a("biz_rc"), "products.business.roundCorners")}${fld(a("loy_rc"), "products.loyalty.roundCorners")}</div>
+      <h3>${a("wholesale")}</h3>
+      <div class="ad-form">${["sheet", "diecut", "logo", "business"].map(k => fld(a("ws_" + k), `products.${k}.wholesaleFrom`, { req: 1 })).join("")}</div>
+      <div class="ad-form">${fld(a("perSheet"), "products.sheet.stickersPerSheet", { text: 1 })}${fld(a("perPack"), "products.diecut.pack.perPack", { req: 1 })}${fld(a("packSize"), "products.diecut.pack.size", { req: 1 })}
+        <label class="f"><span>${a("stamps")}</span><input data-stamps="1" value="${esc((getP(P, "products.loyalty.stamps") || []).join(", "))}" dir="ltr"></label></div>
+      <h3>${a("cardSizes")}</h3>
+      <div class="ad-chips">${(P.products.business.sizes || []).map((z, i) => `<div class="ad-kv"><span>${a("w")}</span><input data-cs="${i}" data-wh="w" value="${z.w}" inputmode="numeric" dir="ltr"><span>× ${a("h")}</span><input data-cs="${i}" data-wh="h" value="${z.h}" inputmode="numeric" dir="ltr"><button type="button" class="x" data-ad="pr-csrm" data-i="${i}">×</button></div>`).join("")}
+        <button type="button" class="btn ghost sm" data-ad="pr-csadd">${a("add_cardsize")}</button></div>
+    </div>
+    <div class="ad-card"><h2>${a("pr_smats")}</h2>${matsHTML("stickerMaterials")}</div>
+    <div class="ad-card"><h2>${a("pr_cmats")}</h2>${matsHTML("cardMaterials")}</div>
+    <div class="ad-card"><h2>${a("pr_tables")}</h2>${TABLES.map(([p, k, kind]) => tableHTML(p, k, kind)).join("")}</div>
+    <div class="ad-card"><button class="btn ghost sm" type="button" data-ad="backup-p">${a("backup_p")}</button></div>`;
+  }
+  function sortTable(tb) {
+    const idx = tb.qty.map((q, i) => i).sort((x, y) => tb.qty[x] - tb.qty[y]);
+    tb.qty = idx.map(i => tb.qty[i]);
+    for (const m in tb.prices) { const arr = tb.prices[m] || []; tb.prices[m] = idx.map(i => arr[i] ?? null); }
+  }
+  async function prSaved(redraw) { await saveDraft(); msg = { k: "ok", t: a("pr_saved") }; if (redraw) { const y = window.scrollY; drawBody(); window.scrollTo(0, y); } drawTop(); }
+  function body() { return tab === "add" ? addTab() : tab === "cats" ? catsTab() : tab === "settings" ? settingsTab() : tab === "prices" ? pricesTab() : itemsTab(); }
   function draw() {
     const app = $("#app"); if (!app || !document.body.classList.contains("is-admin")) return;
     if (!authed()) { app.innerHTML = loginView(); setTimeout(() => { const i = $("#adCode"); if (i) i.focus(); }, 30); return; }
     app.innerHTML = `<section class="admin"><div class="shell">
       <div id="adTop">${topHTML()}</div>
-      <div class="ad-tabs">${["items", "add", "cats", "settings"].map(x => `<button type="button" class="${tab === x ? "on" : ""}" data-ad="tab" data-v="${x}">${a("t_" + x)}</button>`).join("")}</div>
+      <div class="ad-tabs">${["items", "add", "cats", "prices", "settings"].map(x => `<button type="button" class="${tab === x ? "on" : ""}" data-ad="tab" data-v="${x}">${a("t_" + x)}</button>`).join("")}</div>
       <div id="adBody">${body()}</div>
     </div></section>`;
   }
@@ -346,7 +445,7 @@ const Admin = (() => {
     if (!document.body.classList.contains("is-admin")) return;
     const b = e.target.closest("[data-ad]"); if (!b || !e.target.closest("#app")) return;
     const k = b.dataset.ad;
-    if (k !== "del" && k !== "cat-del" && k !== "discard") armed = null;
+    if (k !== "del" && k !== "cat-del" && k !== "discard" && k !== "pr-matrm") armed = null;
     if (k === "tab") { tab = b.dataset.v; msg = null; draw(); }
     else if (k === "publish") publish();
     else if (k === "discard") {
@@ -354,6 +453,8 @@ const Admin = (() => {
       armed = null; await IDB.del("draft"); DRAFT = null;
       try { const r = await fetch("data/library.json", { cache: "no-cache" }); if (r.ok) LIB = await r.json(); } catch {}
       if (!LIB.items.length && window.FALLBACK_LIB) LIB = window.FALLBACK_LIB;
+      PRICES = JSON.parse(JSON.stringify(window.FALLBACK_PRICES || PRICES));
+      try { const r = await fetch("data/pricing.json", { cache: "no-cache" }); if (r.ok) { const j = await r.json(); if (j && j.products) PRICES = j; } } catch {}
       msg = { k: "ok", t: a("discarded") }; draw();
     }
     else if (k === "logout") { try { sessionStorage.removeItem("rl_admin"); } catch {} location.hash = "#/"; }
@@ -385,6 +486,32 @@ const Admin = (() => {
       catch (er) { const blocked = /Failed to fetch|NetworkError|Load failed/i.test(String(er.message || er)); msg = { k: "err", t: blocked ? a("pub_blocked") : a("ord_bad", { e: er.message || er }) }; }
       drawTop();
     }
+    else if (k.startsWith("pr-")) {
+      const P = ensurePricing();
+      if (k === "pr-coladd") { const tb = getP(P, b.dataset.path); const last = tb.qty[tb.qty.length - 1] || 0; tb.qty.push(last ? last * 2 : 1); for (const m in tb.prices) { while (tb.prices[m].length < tb.qty.length - 1) tb.prices[m].push(null); tb.prices[m].push(null); } }
+      else if (k === "pr-colrm") { const tb = getP(P, b.dataset.path), i = Number(b.dataset.i); tb.qty.splice(i, 1); for (const m in tb.prices) (tb.prices[m] || []).splice(i, 1); }
+      else if (k === "pr-sizeadd") { const ks = Object.keys(P.sizeMult).map(Number); const n = ks.length ? Math.max(...ks) + 1 : 3; P.sizeMult[n] = null; }
+      else if (k === "pr-sizerm") delete P.sizeMult[b.dataset.k];
+      else if (k === "pr-csadd") { P.products.business.sizes.push({ id: "90x55", w: 90, h: 55 }); P.products.loyalty.sizes = JSON.parse(JSON.stringify(P.products.business.sizes)); }
+      else if (k === "pr-csrm") { if (P.products.business.sizes.length > 1) { P.products.business.sizes.splice(Number(b.dataset.i), 1); P.products.loyalty.sizes = JSON.parse(JSON.stringify(P.products.business.sizes)); } }
+      else if (k === "pr-matadd") {
+        const list = b.dataset.list; let id = "mat-" + rid();
+        while (P[list].some(m => m.id === id)) id = "mat-" + rid();
+        P[list].push(Object.assign({ id, img: "", name: { ar: a("mat_new"), en: "New material", ku: a("mat_new") }, desc: { ar: "", en: "", ku: "" } }, list === "cardMaterials" ? { gsm: 300 } : {}));
+      }
+      else if (k === "pr-matrm") {
+        const list = b.dataset.list, i = Number(b.dataset.i), key = "mat:" + list + i;
+        if (armed !== key) { armed = key; return drawBody(); }
+        armed = null; const m = P[list][i]; P[list].splice(i, 1);
+        allTables().forEach(([tb]) => { if (tb.prices) delete tb.prices[m.id]; });
+      }
+      return prSaved(true);
+    }
+    else if (k === "backup-p") {
+      const blob = new Blob([JSON.stringify(PR(), null, 1)], { type: "application/json" });
+      const u = URL.createObjectURL(blob), l = document.createElement("a");
+      l.href = u; l.download = "pricing.json"; document.body.appendChild(l); l.click(); l.remove(); setTimeout(() => URL.revokeObjectURL(u), 1000);
+    }
     else if (k === "backup") {
       const blob = new Blob([JSON.stringify(LIB, null, 1)], { type: "application/json" });
       const u = URL.createObjectURL(blob), l = document.createElement("a");
@@ -395,6 +522,46 @@ const Admin = (() => {
     if (!document.body.classList.contains("is-admin") || !e.target.closest("#app")) return;
     const el = e.target;
     if (el.id === "adFiles") { addFiles(el.files); el.value = ""; return; }
+    if (el.dataset.pp) {
+      const P = ensurePricing(), path = el.dataset.pp;
+      if (el.dataset.text) { setP(P, path, el.value.trim()); return prSaved(false); }
+      const v = numIn(el.value);
+      if (v === undefined || (v === null && el.dataset.req)) { msg = { k: "err", t: a("pr_bad") }; el.value = pv(getP(P, path)); return drawTop(); }
+      const pm = path.match(/^(.*)\.prices\.([^.]+)\.(\d+)$/);
+      if (pm) { const tb = getP(P, pm[1]); if (!Array.isArray(tb.prices[pm[2]])) tb.prices[pm[2]] = []; while (tb.prices[pm[2]].length < tb.qty.length) tb.prices[pm[2]].push(null); }
+      setP(P, path, v);
+      const qm = path.match(/^(.*)\.qty\.\d+$/);
+      if (qm) { sortTable(getP(P, qm[1])); return prSaved(true); }
+      return prSaved(false);
+    }
+    if (el.dataset.sm) {
+      const P = ensurePricing(), old = el.dataset.sm, n = numIn(el.value);
+      if (!n) { el.value = old; return; }
+      const val = P.sizeMult[old]; delete P.sizeMult[old]; P.sizeMult[String(n)] = val;
+      const sorted = {}; Object.keys(P.sizeMult).sort((x, y) => x - y).forEach(k2 => sorted[k2] = P.sizeMult[k2]); P.sizeMult = sorted;
+      return prSaved(true);
+    }
+    if (el.dataset.stamps) {
+      const P = ensurePricing(), list = el.value.split(/[,،\s]+/).map(numIn).filter(n => n && n > 0 && n <= 30);
+      if (!list.length) { el.value = P.products.loyalty.stamps.join(", "); return; }
+      P.products.loyalty.stamps = [...new Set(list)].sort((x, y) => x - y); return prSaved(true);
+    }
+    if (el.dataset.cs !== undefined) {
+      const P = ensurePricing(), z = P.products.business.sizes[Number(el.dataset.cs)], n = numIn(el.value);
+      if (!z || !n) return;
+      z[el.dataset.wh] = n; z.id = `${z.w}x${z.h}`; P.products.loyalty.sizes = JSON.parse(JSON.stringify(P.products.business.sizes));
+      return prSaved(true);
+    }
+    if (el.dataset.matimg) {
+      const f = el.files && el.files[0]; if (!f) return;
+      const P = ensurePricing(), [list, i] = el.dataset.matimg.split("."), m = P[list][Number(i)];
+      toWeb(f, 700).then(async im => {
+        const path = `assets/materials/${m.id}-${rid()}.${im.ext}`;
+        if (m.img && DRAFT.pending[m.img]) delete DRAFT.pending[m.img];
+        DRAFT.pending[path] = im.data; m.img = path; await prSaved(true);
+      }).catch(() => {});
+      return;
+    }
     if (el.id === "adCat") { flt.cat = el.value; flt.limit = 60; drawBody(); return; }
     if (el.id === "addCat") { addCat = el.value; return; }
     if (el.classList.contains("addFmt")) { addFmt = [...document.querySelectorAll(".addFmt:checked")].map(x => x.value); return; }

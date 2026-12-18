@@ -11,7 +11,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles.css">
-  <script>(function(){try{var m=JSON.parse(localStorage.getItem("rl_theme"));document.documentElement.dataset.theme=m||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light")}catch(e){}})();</script>
+  <script>(function(){try{var m=JSON.parse(localStorage.getItem("rl_theme"));document.documentElement.dataset.theme=m||"dark"}catch(e){}})();</script>
 </head>
 <body>
   <div class="announce"><span data-i18n="announce">توصيل لكل محافظات العراق · معاينة مجانية قبل الطباعة</span></div>
@@ -114,7 +114,7 @@
     </div>
     <div class="cart-items" id="cartItems"></div>
     <div class="cart-footer">
-      <div class="cart-total"><span data-i18n="cart_total">الإجمالي التقديري</span><b id="cartTotal">0</b></div>
+      <div class="cart-sum" id="cartSum"></div>
       <button class="btn lime wide raven-order" id="ravenOrder" type="button"><img src="assets/raven-ai.webp" alt=""><span data-i18n="cart_raven">ثبّت الطلب ويه رافن</span></button>
       <button class="btn primary wide" id="sendCart" type="button">
         <span data-i18n="cart_send">إرسال الطلب عبر واتساب</span>
@@ -126,6 +126,7 @@
   <div class="toast" id="toast"></div>
 
   <script src="data/library-fallback.js"></script>
+  <script src="data/pricing-fallback.js"></script>
   <script src="i18n.js"></script>
   <script src="app.js"></script>
   <script src="space.js"></script>

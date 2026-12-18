@@ -7,25 +7,37 @@ A storefront for printing stickers, business cards and loyalty cards. A static s
 index.html               page shell (header, footer, cart)
 styles.css               all styles (light + dark)
 i18n.js                  translations: Arabic / English / Kurdish
-app.js                   core: products, prices, configurators, library, cart, WhatsApp
+app.js                   core: products, price engine, configurators, library, cart, WhatsApp
 space.js                 the space hero with floating stickers
 admin.js                 admin panel (#/admin)
 assistant.js             "Raven" assistant (crow button → side chat)
 data/library.json        the sticker library (edited from the admin panel)
 data/config.json         admin passcode hash + order endpoint URL
+data/pricing.json        ALL prices, quantities, materials, sizes and sales policy (edited from admin → Prices)
+data/pricing-fallback.js copy of pricing.json, used only if the JSON can't be fetched
 apps-script/Code.gs      order receiver (Google Apps Script) — see "Where do the orders go?"
 data/library-fallback.js copy of the library, used only when the site is opened as a local file
 assets/                  images (assets/library/ = images uploaded from the admin panel)
 ```
 
 ## Products
-Home page: three big products (sticker sheets, circle sticker sheets, business cards), with the extra services (die-cut stickers in bags, loyalty cards, sample bag) below.
+Home page: three big products (sticker sheets, logo stickers, business cards), with die-cut stickers & packs, loyalty cards and the sample bag below. RavenLab competes on quality (print, cutting, materials, packaging), not on the lowest price.
 
-- **Circle sticker sheets** `#/p/logo`: customer's design, circular 3–7 cm or custom shape (W×H), printed and cut on A5 sheets.
-- **Sticker sheets** `#/p/sheet`: a sheet from the library or the customer's design. Sizes A6 / A5 / A4.
-- **Die-cut stickers in bags** `#/p/diecut`: pick several stickers from the library or upload a design. Sticker size + stickers per bag + **bag header logo** (RavenLab free / customer's logo +150 IQD per bag / no logo — `bagHeaderCustom` in PRICING).
-- **Business cards** `#/p/business` and **Loyalty cards** `#/p/loyalty`.
-- **Sample bag**: the same sticker on all 8 materials (our design or the customer's).
+- **Sticker sheets** `#/p/sheet`: A4 (210×297 mm) kiss-cut, ~10–25 stickers per sheet. Ready-made designs from the library (several collections in one order) or a custom design. Wholesale from 10.
+- **Logo stickers** `#/p/logo`: circle (base), cut-to-logo (+15%), square / rectangle / rounded corners / custom shape (quote until priced in admin). Sizes 3–7 cm or custom (quote).
+- **Die-cut stickers & packs** `#/p/diecut`: sizes 3–7 cm or custom (quote). Packaging: none (die-cut table) · RavenLab pack (10 × 3 cm stickers in a clear bag with a printed card — pack table, plain & holo) · white label (quote). Wholesale from 50.
+- **Business cards** `#/p/business`: 90×50 / 85×55 / custom (quote), one or two sides, square or rounded corners (quote). Over 500 = quote; lamination not included.
+- **Loyalty cards** `#/p/loyalty`: 5/6/8/10/12 stamps, logo + QR, only papers suitable for writing and stamping.
+- **Sample bag**: quote until a price is set in admin.
+
+Sticker materials: standard, coated, transparent, holographic, star holographic, vinyl. Card papers: jojo 300g, coated 300g, linen 300g, cotton 250g (all A4).
+
+### How prices work
+- Every price is read **directly from the tables** in `data/pricing.json` — nothing is estimated.
+- Die-cut and logo tables are for **3 cm**; larger sizes multiply by the size multiplier (4 cm ×1.25, 5 ×1.6, 6 ×2.1, 7 ×2.8) and round **up** to the nearest 500. Same for shape multipliers.
+- An empty cell / multiplier, or a quantity that isn't a table column, shows **"Request a quote"** (sends the specs on WhatsApp) instead of a price.
+- Design: print-ready file free · simple custom design +5,000 · complex from 10,000 (quote).
+- Cart: minimum order 15,000 (sending is disabled below it) · delivery 5,000 once per cart · free delivery when the subtotal reaches 75,000.
 
 Every option has a "?" button explaining it, and the home page has an "Options guide" section.
 
@@ -33,9 +45,9 @@ Every option has a "?" button explaining it, and the home page has an "Options g
 The crow button at the corner of the screen opens a small chat:
 - Replies in **Iraqi Arabic**, **English** or **Kurdish (Sorani)**, matching the language of each message.
 - Answers questions about products, materials, sizes, files, proofs, delivery, payment, the library and the bag logo.
-- Calculates **prices live** from the same table the site uses, and follow-ups like "What about 1000?" remember the product.
+- Gives **prices from the same price tables** as the site (follow-ups like "What about 1000?" remember the product). Options without a price get a "Request a quote" button, never an invented price. Quantities outside the table list the available quantities.
 - **Accepts uploads**: images, PDF, AI, PSD, SVG (📎 button or drag & drop) — up to 10 files, 15MB each, 25MB total.
-- **Confirms orders** step by step: products (or the cart) → design files → name → phone (07XXXXXXXXX) → province → address → notes → review → confirm. Each order gets a number like `RL-261213-AB12`.
+- **Confirms orders** step by step: products (or the cart) → design files → name → phone (07XXXXXXXXX) → province → address → notes → review → confirm. Each order gets a number like `RL-20261217-153000` (same format as the invoice maker). The review shows subtotal, delivery and total, and orders below the minimum ask the customer to add more.
 - There's also a "Confirm with Raven" button in the cart.
 
 ### Where do the orders go?
@@ -93,8 +105,13 @@ New die-cut stickers automatically show up among the floating stickers in the sp
 The passcode only hides the panel (any code in a static site can be read). The real protection is the **GitHub token**: it's stored on your device only, and without it nobody can change the site. Don't share it, and if it leaks, revoke it from GitHub and create a new one.
 
 ## Edit prices
-In `app.js`, under `PRICING`: `stickerBase`, `sheetBase` (per sheet size), `cardBase`, `tierCurve` (quantity discount), `bagExtra`, `samplePack`.
-Material multipliers are in `STICKER_MATERIALS` and `CARD_MATERIALS`.
+Admin panel → **Prices** tab (then "Publish to site"). You can edit:
+- Sales policy: minimum order, delivery, free-delivery threshold, design fees, rounding, sample bag price, paper size.
+- Size multipliers, logo shape multipliers, rounded-corner multiplier, wholesale starting quantities, stickers per pack, loyalty stamp options, card sizes.
+- Sticker and card materials: names and descriptions in 3 languages, photo upload, add / remove.
+- Every price table: add / remove quantity columns, edit any cell. **Leave a cell empty = "Request a quote".**
+
+Publishing writes `data/pricing.json` and `data/pricing-fallback.js`. You can also download `pricing.json` as a backup.
 
 ## WhatsApp
 Change `WHATSAPP` at the top of `app.js`.
