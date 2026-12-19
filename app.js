@@ -16,8 +16,8 @@ const ADMIN_HASH = "12a2785ab60a0987d91759edd6c2d3f99e87a9df714743274d049bef1186
 
 const PRODUCTS = {
   sheet:    { kind: "sticker", img: "random-stickers", gallery: ["random-stickers", "sheet-pop", "sheet-vibes", "sheet-coder", "stickers-gray-pole-street"] },
-  logo:     { kind: "sticker", img: "round-sizes",     gallery: ["round-sizes", "circular-stickers", "custom-diecut", "mat-holo", "cutter"] },
-  diecut:   { kind: "sticker", img: "pouch",           gallery: ["pouch", "stickers-ipad-desk", "coffee-stickers-gray-laptop", "office-sticker-bundles-black", "custom-diecut"] },
+  logo:     { kind: "sticker", img: "logo-hand-circle", gallery: ["logo-hand-circle", "logo-pile", "logo-hand-badge", "round-sizes", "circular-stickers", "custom-diecut"] },
+  diecut:   { kind: "sticker", img: "pouch",           gallery: ["pouch", "logo-hand-heart", "bust-stickers", "stickers-ipad-desk", "coffee-stickers-gray-laptop", "office-sticker-bundles-black", "custom-diecut"] },
   business: { kind: "card", img: "pose-hand-fan",   gallery: ["pose-hand-fan", "biz-front-back", "biz-rounded", "biz-hand", "pose-rounded-stack", "pose-wood-stone", "pose-floating-duo"] },
   loyalty:  { kind: "card", loyalty: true, img: "loyalty-stamped", gallery: ["loyalty-stamped", "loyalty-counter2", "pose-loyalty-counter", "pose-loyalty-wood", "pose-loyalty-cork"] }
 };
@@ -277,7 +277,7 @@ function renderMega() {
       <button class="lang-btn ${lang === "ku" ? "active" : ""}" data-lang="ku" type="button">کوردی</button>
     </div>`;
 }
-const pickImg = { sheet: "random-stickers", logo: "round-sizes", business: "pose-hand-fan" };
+const pickImg = { sheet: "random-stickers", logo: "logo-hand-circle", business: "pose-hand-fan" };
 const priceTag = p => { const f = fromPrice(p); return f ? `${t("from")} <strong>${f}</strong>` : `<strong>${t("q_btn")}</strong>`; };
 function bigCard(p) {
   return `<a class="big-pick" href="#/p/${p}">
@@ -348,7 +348,7 @@ function viewHome() {
   <section class="section tight">
     <div class="shell promo-split">
       <a class="promo" href="#/s/materials">
-        <img src="${IMG("mat-holo")}" alt="" loading="lazy">
+        <img src="${IMG("bust-stickers")}" alt="" loading="lazy" style="object-position:center 38%">
         <div class="txt"><h3>${t("promo_mat_t")}</h3><p>${t("promo_mat_d")}</p><span class="btn white sm">${t("promo_mat_cta")} ${arrow}</span></div>
       </a>
       <a class="promo" href="#/library">
@@ -438,7 +438,7 @@ function viewHome() {
     <div class="shell">
       <div class="sec-head"><div><h2>${t("uses_title")}</h2></div></div>
       <div class="uses">
-        <a class="use" href="#/p/logo"><img src="${IMG("pose-loyalty-counter")}" alt="" loading="lazy"><div class="b"><h3>${t("use_biz_t")}</h3><p>${t("use_biz_d")}</p></div></a>
+        <a class="use" href="#/p/logo"><img src="${IMG("logo-pile")}" alt="" loading="lazy"><div class="b"><h3>${t("use_biz_t")}</h3><p>${t("use_biz_d")}</p></div></a>
         <a class="use" href="#/p/logo?shape=circle"><img src="${IMG("round-sizes")}" alt="" loading="lazy"><div class="b"><h3>${t("use_events_t")}</h3><p>${t("use_events_d")}</p></div></a>
         <a class="use" href="#/p/diecut?pack=raven"><img src="${IMG("pouch")}" alt="" loading="lazy"><div class="b"><h3>${t("use_creators_t")}</h3><p>${t("use_creators_d")}</p></div></a>
       </div>
@@ -449,7 +449,7 @@ function viewHome() {
     <div class="shell">
       <div class="sec-head"><div><h2>${t("how_title")}</h2></div></div>
       <div class="steps">${[1, 2, 3, 4].map(i => `<div class="step"><div class="n">0${i}</div><h3>${t("step" + i)}</h3><p>${t("step" + i + "_d")}</p></div>`).join("")}</div>
-      <div class="workshop"><img src="${IMG("cutter")}" alt="" loading="lazy"><div class="txt"><h3>${t("workshop_t")}</h3><p>${t("workshop_d")}</p></div></div>
+      <div class="workshop"><img src="${IMG("logo-hand-heart")}" style="object-position:center 60%" alt="" loading="lazy"><div class="txt"><h3>${t("workshop_t")}</h3><p>${t("workshop_d")}</p></div></div>
     </div>
   </section>
 
